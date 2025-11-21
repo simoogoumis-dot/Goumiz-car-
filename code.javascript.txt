@@ -1,0 +1,59 @@
+   // Initialize Three.js scene
+   const scene = new THREE.Scene();
+   const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+   const renderer = new THREE.WebGLRenderer();
+   renderer.setSize(window.innerWidth, 600);
+   document.getElementById('3d-container').appendChild(renderer.domElement);
+
+   // Add lighting
+   const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+   scene.add(ambientLight);
+   const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+   directionalLight.position.set(1, 1, 1);
+   scene.add(directionalLight);
+
+   // Load 3D car model (GLTF format)
+   const loader = new THREE.GLTFLoader();
+   let car;
+   loader.load('path/to/your/car-model.gltf', function(gltf) {
+       car = gltf.scene;
+       scene.add(car);
+       car.position.set(0, 0, 0);
+       car.scale.set(1, 1, 1); // Adjust scale as needed
+   }, undefined, function(error) {
+       console.error(error);
+   });
+
+   camera.position.z = 5;
+
+   // Animation loop
+   function animate() {
+       requestAnimationFrame(animate);
+       if (car) {
+           car.rotation.y += 0.01; // Auto-rotate for demo
+       }
+       renderer.render(scene, camera);
+   }
+   animate();
+
+   // Controls
+   document.getElementById('rotate-left').addEventListener('click', () => {
+       if (car) car.rotation.y -= 0.5;
+   });
+   document.getElementById('rotate-right').addEventListener('click', () => {
+       if (car) car.rotation.y += 0.5;
+   });
+   document.getElementById('zoom-in').addEventListener('click', () => {
+       camera.position.z -= 0.5;
+   });
+   document.getElementById('zoom-out').addEventListener('click', () => {
+       camera.position.z += 0.5;
+   });
+
+   // Handle window resize
+   window.addEventListener('resize', () => {
+       camera.aspect = window.innerWidth / window.innerHeight;
+       camera.updateProjectionMatrix();
+       renderer.setSize(window.innerWidth, 600);
+   });
+   
